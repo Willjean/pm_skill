@@ -1,0 +1,40 @@
+---
+description: TCL 运营平台与展业 App 设计规范（强制）— 含 Web Token 与移动端 §13
+alwaysApply: true
+---
+
+# TCL 运营平台 · 设计规范（强制）
+
+**权威来源路径（本机）：**  
+`/Users/xieweizhen/Documents/02TCL光伏/05运营平台/06AItool/01design-system/`
+
+## 平台 → 框架路由（先判断平台，再选栈，禁止混用）
+
+| 平台 | 框架 | 组件库 | 起步模板 |
+|------|------|--------|----------|
+| **数字平台** | **Vue 3** | **Element Plus** | `templates/digital-platform-vue3-element-plus.html` |
+| **开放平台** | **Vue 2** | **Element UI** | `templates/open-platform-vue2-element-ui.html` |
+| 展业 App / 移动端 H5 | 手写语义类 | — | 见 `design-mobile-app.md` |
+
+## 阅读顺序（做任何 UI / 前端样式 / 组件前先执行）
+
+1. 必须先完整阅读：`design-tokens.md`（含 **§0～§12 Web**、**§13 移动端**、**§14 平台框架绑定**）
+2. 若做 **运营平台 Web**，继续阅读：`design-frontend-frameworks.md`（框架路由、CDN 脚手架、token→主题变量映射、组件对照、起步模板）
+3. 若做 **展业 App / 移动端 H5 表单**，继续阅读：`design-mobile-app.md`（组件解剖、DOM 结构、样例路径）
+4. 若同目录下存在 `design-system.md`，在上述文档之后继续阅读并一并遵守
+
+## 执行要求
+
+- **Web 必须用组件库、禁止手搓组件**：数字平台用 `<el-*>`(Element Plus)，开放平台用 `<el-*>`(Element UI)；
+  按钮/输入/表格/弹窗/下拉等的交互与动效由库自带，**不得**用裸 `<button>`+自定义 CSS 复刻库已有组件。
+- **主题只换肤**：通过 `design-frontend-frameworks.md` §3（EP `--el-*` 变量）/ §4（EU `.el-*` 覆盖类）把 token 注入组件库。
+- **禁止凭空配色与字号**：Web 以 `design-tokens.md` §1～§12 为准；**移动端**以 **§13** 及 `design-mobile-app.md` 为准
+- **禁止魔法值**：须映射到文档中的 Token / CSS 变量（如 `--el-color-primary`、`--app-brand`、`--app-line`）
+- **主色（待设计确认）**：Web 两平台统一取 **`#E60012`** 体系，并在回复中说明
+- **样例页**：Web 对照 `templates/` 两个起步模板；移动端表单对照 `…/申请信息-产权表单/2.2.1-申请信息-产权表单.html`
+- 文档内标注「待设计确认」的冲突项，实现前须在回复中说明采用了哪一套并保持一致
+
+## 自检（输出代码前）
+
+- Web：是否选对栈（数字=Vue3/EP，开放=Vue2/EU）且未混用；库已有组件是否被手写复刻；颜色/字号是否来自换肤层且无未登记 HEX
+- App：是否含有未在 §13 登记的颜色或字号；是否误用 `platform-*` 类

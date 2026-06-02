@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字平台 · Vue3 + Element Plus 起步模板</title>
+
+  <!-- 组件库样式 -->
+  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+
+  <!--
+    TCL token 换肤层（与 design-frontend-frameworks.md §3 一致）
+    正式项目建议抽成独立 theme-element-plus.css；原型内联即可。
+    主色取 #E60012 体系（待设计确认；若改 #FF2E2E 只动这一段）。
+  -->
+  <style>
+    :root {
+      /* 主色与派生档（EP mix 算法对 #E60012 预计算） */
+      --el-color-primary:           #e60012;
+      --el-color-primary-light-3:   #ee4d59;
+      --el-color-primary-light-5:   #f38089;
+      --el-color-primary-light-7:   #f8b3b9;
+      --el-color-primary-light-8:   #faccd0;
+      --el-color-primary-light-9:   #fde6e7;
+      --el-color-primary-dark-2:    #b8000e;
+
+      /* 语义色（图2 组） */
+      --el-color-success:           #52c41a;
+      --el-color-warning:           #faad14;
+      --el-color-danger:            #f5222d;
+      --el-color-error:             #f5222d;
+      --el-color-info:              #8c8c8c;
+
+      /* 文本色（图2 中性） */
+      --el-text-color-primary:      #262626;
+      --el-text-color-regular:      #595959;
+      --el-text-color-secondary:    #8c8c8c;
+      --el-text-color-placeholder:  #bdbcbd;
+
+      /* 边框 / 填充 / 背景 */
+      --el-border-color:            #d9d9d9;
+      --el-border-color-light:      #e6e6e6;
+      --el-border-color-lighter:    #f0f0f0;
+      --el-fill-color-light:        #fafafa;
+      --el-bg-color:                #ffffff;
+      --el-bg-color-page:           #f5f5f5;
+
+      /* 圆角 / 字体 / 字号 */
+      --el-border-radius-base:      4px;
+      --el-border-radius-small:     2px;
+      --el-font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --el-font-size-base:          14px;
+    }
+    .el-dialog { border-radius: 8px; }
+    .el-table th.el-table__cell { background: var(--el-fill-color-light); font-weight: 600; }
+
+    /* —— 页面布局壳（库未提供，手写但全部映射 token）—— */
+    html, body { margin: 0; height: 100%; }
+    body { font-family: var(--el-font-family); background: var(--el-bg-color-page); color: var(--el-text-color-primary); }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 220px; background: var(--el-bg-color); border-right: 1px solid var(--el-border-color-lighter); }
+    .sidebar .logo { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 16px; font-weight: 700; color: var(--el-color-primary); }
+    .main { flex: 1; display: flex; flex-direction: column; }
+    .topbar { height: 56px; background: var(--el-bg-color); border-bottom: 1px solid var(--el-border-color-lighter); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+    .topbar .title { font-size: 18px; font-weight: 700; }
+    .content { padding: 24px; }
+    .card { background: var(--el-bg-color); border-radius: 8px; padding: 16px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="logo"><el-icon><Grid /></el-icon> 数字平台</div>
+        <el-menu default-active="1">
+          <el-menu-item index="1"><el-icon><List /></el-icon> 竞价驳回跟进</el-menu-item>
+          <el-menu-item index="2"><el-icon><DataLine /></el-icon> 运营看板</el-menu-item>
+          <el-menu-item index="3"><el-icon><Setting /></el-icon> 系统设置</el-menu-item>
+        </el-menu>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <span class="title">竞价驳回跟进</span>
+          <el-button type="primary" @click="dialogVisible = true">新建跟进</el-button>
+        </header>
+
+        <main class="content">
+          <div class="card">
+            <el-alert
+              title="温馨提示：以下为待跟进的竞价驳回记录，请在 24 小时内处理。"
+              type="warning" :closable="false" show-icon style="margin-bottom:16px" />
+
+            <div class="toolbar">
+              <el-input v-model="keyword" placeholder="搜索项目名称" clearable style="width:240px" />
+              <el-select v-model="status" placeholder="处理状态" clearable style="width:160px">
+                <el-option label="待跟进" value="pending" />
+                <el-option label="已跟进" value="done" />
+              </el-select>
+              <el-button type="primary">查询</el-button>
+              <el-button>重置</el-button>
+            </div>
+
+            <el-table :data="rows" border style="width:100%">
+              <el-table-column prop="project" label="项目名称" min-width="180" />
+              <el-table-column prop="reason" label="驳回原因" min-width="200" />
+              <el-table-column prop="date" label="驳回日期" width="140" />
+              <el-table-column label="状态" width="120">
+                <template #default="{ row }">
+                  <el-tag :type="row.status === 'done' ? 'success' : 'warning'">
+                    {{ row.status === 'done' ? '已跟进' : '待跟进' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="140" fixed="right">
+                <template #default>
+                  <el-button link type="primary">查看</el-button>
+                  <el-button link type="primary">跟进</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+
+            <el-pagination
+              style="margin-top:16px; justify-content:flex-end"
+              layout="total, prev, pager, next" :total="42" />
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <el-dialog v-model="dialogVisible" title="新建跟进" width="480px">
+      <el-form label-width="96px">
+        <el-form-item label="项目名称">
+          <el-input v-model="form.project" placeholder="请输入" />
+        </el-form-item>
+        <el-form-item label="跟进说明">
+          <el-input v-model="form.note" type="textarea" :rows="3" placeholder="请输入" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="dialogVisible = false">确认</el-button>
+      </template>
+    </el-dialog>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://unpkg.com/element-plus"></script>
+  <script src="https://unpkg.com/@element-plus/icons-vue"></script>
+  <script>
+    const app = Vue.createApp({
+      data() {
+        return {
+          keyword: '',
+          status: '',
+          dialogVisible: false,
+          form: { project: '', note: '' },
+          rows: [
+            { project: '惠州博罗 3MW 工商业', reason: '资料缺失：屋顶承重报告', date: '2026-05-30', status: 'pending' },
+            { project: '佛山顺德 5MW 地面站', reason: '报价高于限价', date: '2026-05-29', status: 'pending' },
+            { project: '中山火炬 2MW 分布式', reason: '并网方案待补充', date: '2026-05-28', status: 'done' },
+          ],
+        };
+      },
+    });
+    app.use(ElementPlus);
+    for (const [k, c] of Object.entries(ElementPlusIconsVue)) app.component(k, c);
+    app.mount('#app');
+  </script>
+</body>
+</html>
