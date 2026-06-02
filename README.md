@@ -25,6 +25,24 @@ cursor-config-sync/
 | `skills/tcl-design-system` | `~/.cursor/skills/tcl-design-system` | 全局 Skill 生效 |
 | `design-system` | `~/Documents/02TCL光伏/05运营平台/06AItool/01design-system` | 规则/skill 的绝对路径引用 |
 
+## 日常用法：改了规范 / Skill 后同步上去
+
+在本机编辑 `skills/` 或 `design-system/`（含 `.mdc`、模板）后，把变更推到云端：
+
+```bash
+cd ~/cursor-config-sync
+git add -A && git commit -m "更新设计规范" && git push
+```
+
+> 软链已让真源指向本仓库，所以无论你是在 `~/.cursor/skills/...`、`06AItool/01design-system`
+> 还是直接在 `~/cursor-config-sync` 里改，改动都落在本仓库，`git add -A` 即可一并提交。
+
+其它电脑拉取最新：
+
+```bash
+cd ~/cursor-config-sync && git pull
+```
+
 ## 新电脑使用步骤
 
 ```bash
